@@ -2,6 +2,7 @@ package com.lending.lending_platform.service;
 
 import com.lending.lending_platform.entity.RefreshToken;
 import com.lending.lending_platform.entity.User;
+import com.lending.lending_platform.exception.RefreshTokenExpiredException;
 import com.lending.lending_platform.repository.RefreshTokenRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +34,7 @@ public class RefreshTokenService {
     public RefreshToken verifyExpiration(RefreshToken token) {
         if(token.getExpiryDate().isBefore(LocalDateTime.now())) {
             refreshTokenRepository.delete(token);
-            throw new RuntimeException("Refresh Token Expired");
+            throw new RefreshTokenExpiredException();
         }
         return token;
     }

@@ -10,12 +10,14 @@ import com.lending.lending_platform.repository.LoanRepository;
 import com.lending.lending_platform.repository.UserRepository;
 import com.lending.lending_platform.service.LoanService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class LoanServiceImpl implements LoanService {
@@ -30,11 +32,15 @@ public class LoanServiceImpl implements LoanService {
 
     @Override
     public LoanResponse applyLoan(LoanApplicationRequest request) {
+        log.info("Loan application started");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
+        log.info("Processing loan application for user: {}", email);
         User user = userRepository.findByEmail(email).orElseThrow(UserNotFoundException::new);
+        String loanNumber = generateLoanNumber();
+        log.info("Generated loan number: {}", loanNumber);
         Loan loan = Loan.builder()
-                .loanNumber(generateLoanNumber())
+                .loanNumber(loanNumber)
                 .user(user)
                 .loanAmount(request.getLoanAmount())
                 .interestRate(request.getInterestRate())
@@ -47,6 +53,12 @@ public class LoanServiceImpl implements LoanService {
                 .updatedAt(LocalDateTime.now())
                 .build();
         Loan savedLoan = loanRepository.save(loan);
+        log.info(
+                "Loan created successfully. Loan number: {}",
+                savedLoan.getLoanNumber()
+        );
+
+
         return mapToResponse(savedLoan);
     }
 
