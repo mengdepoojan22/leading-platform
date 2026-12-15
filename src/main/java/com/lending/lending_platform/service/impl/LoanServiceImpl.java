@@ -51,8 +51,6 @@ public class LoanServiceImpl implements LoanService {
                 .loanType(request.getLoanType())
                 .status(LoanStatus.DRAFT)
                 .applicationDate(LocalDateTime.now())
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
                 .build();
         Loan savedLoan = loanRepository.save(loan);
         log.info(

@@ -5,6 +5,8 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 
 @Entity
 @Table(name = "loans")
@@ -53,4 +55,22 @@ public class Loan {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+
+
+    @PrePersist
+    protected void onCreate() {
+
+        LocalDateTime now = LocalDateTime.now();
+
+        this.createdAt = now;
+        this.updatedAt = now;
+
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+
+        this.updatedAt = LocalDateTime.now();
+
+    }
 }
