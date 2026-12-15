@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -30,6 +31,7 @@ public class LoanServiceImpl implements LoanService {
 //        this.userRepository = userRepository;
 //    }
 
+    @Transactional
     @Override
     public LoanResponse applyLoan(LoanApplicationRequest request) {
         log.info("Loan application started");
@@ -57,7 +59,6 @@ public class LoanServiceImpl implements LoanService {
                 "Loan created successfully. Loan number: {}",
                 savedLoan.getLoanNumber()
         );
-
 
         return mapToResponse(savedLoan);
     }
